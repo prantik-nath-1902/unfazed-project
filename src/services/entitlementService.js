@@ -1,0 +1,4 @@
+import {Therapist,Client,SubscriptionTierConfig} from '../models/index.js';
+const defaults={free:{caps:{activeClients:10},features:{chat:false,analytics:false,templates:false}},pro:{caps:{activeClients:1000},features:{chat:true,analytics:true,templates:true}}};
+export async function canAccess(therapistId,featureKey){const therapist=await Therapist.findById(therapistId);if(!therapist)return false;const config=await SubscriptionTierConfig.findOne({name:therapist.tier});const tier=config||defaults[therapist.tier]||defaults.free;if(featureKey==='activeClient'){const count=await Client.countDocuments({therapist_id:therapistId,status:'active'});return count<(tier.caps?.activeClients??10);}return Boolean(tier.features?.[featureKey]);}
+export async function tierInfo(therapistId){const t=await Therapist.findById(therapistId);const c=await SubscriptionTierConfig.findOne({name:t?.tier});return c||defaults[t?.tier||'free'];}

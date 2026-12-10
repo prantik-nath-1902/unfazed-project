@@ -1,0 +1,3 @@
+import 'dotenv/config';import http from 'http';import {Server} from 'socket.io';import app from './src/app.js';import connectDB from './src/config/db.js';
+const PORT=process.env.PORT||5000;const server=http.createServer(app);const io=new Server(server,{cors:{origin:process.env.CLIENT_URL?.split(',')||'*'}});io.on('connection',socket=>{socket.on('join-room',room=>socket.join(room));socket.on('chat-message',payload=>io.to(payload.room).emit('chat-message',payload));});
+connectDB().then(()=>server.listen(PORT,()=>console.log(`Unfazed API running at http://localhost:${PORT}`))).catch(err=>{console.error(err);process.exit(1)});
